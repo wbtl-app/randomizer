@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Randomizer - wbtl.app</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23ff6b9d'/><stop offset='100%25' stop-color='%23ee5a8c'/></linearGradient></defs><rect width='32' height='32' rx='6' fill='url(%23g)'/><rect x='7' y='7' width='18' height='18' rx='3' stroke='white' stroke-width='2' fill='none'/><circle cx='11' cy='11' r='1.5' fill='white'/><circle cx='21' cy='11' r='1.5' fill='white'/><circle cx='16' cy='16' r='1.5' fill='white'/><circle cx='11' cy='21' r='1.5' fill='white'/><circle cx='21' cy='21' r='1.5' fill='white'/></svg>">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --toggle-bg: #e5e5e5;
+      --toggle-knob: #ffffff;
+      --tool-gradient-start: #ff6b9d;
+      --tool-gradient-end: #ee5a8c;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --bg-secondary: #1c1c1e;
+        --text: #f5f5f7;
+        --text-secondary: #98989d;
+        --accent: #2997ff;
+        --accent-hover: #40a9ff;
+        --border: #38383a;
+        --toggle-bg: #3a3a3c;
+        --toggle-knob: #ffffff;
+      }
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --bg-secondary: #1c1c1e;
+      --text: #f5f5f7;
+      --text-secondary: #98989d;
+      --accent: #2997ff;
+      --accent-hover: #40a9ff;
+      --border: #38383a;
+      --toggle-bg: #3a3a3c;
+      --toggle-knob: #ffffff;
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --toggle-bg: #e5e5e5;
+      --toggle-knob: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+    }
+
+    .tool-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .tool-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .back-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--toggle-bg);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: var(--toggle-knob);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .toggle-switch::after,
+    :root:not([data-theme="light"]) .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .toggle-switch::after {
+        transform: translateX(0);
+      }
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* Tab Navigation */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab:hover {
+      background: var(--bg-secondary);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      color: white;
+    }
+
+    /* Mode Panels */
+    .mode-panel {
+      display: none;
+    }
+
+    .mode-panel.active {
+      display: block;
+    }
+
+    /* Common Styles */
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--tool-gradient-start);
+    }
+
+    textarea {
+      min-height: 120px;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-secondary);
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .input-group label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      min-width: 100px;
+    }
+
+    .input-group input {
+      width: auto;
+      flex: 1;
+      max-width: 100px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--tool-gradient-start);
+    }
+
+    .result-box {
+      background: var(--bg);
+      border: 2px solid var(--tool-gradient-start);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .result-main {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .result-detail {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .history-list {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+    }
+
+    .history-item {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 2rem;
+    }
+
+    /* Dice Styles */
+    .dice-types {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .dice-selector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+
+    .dice-icon {
+      width: 32px;
+      height: 32px;
+      opacity: 0.6;
+      transition: all 0.2s ease;
+    }
+
+    .dice-selector:hover .dice-icon,
+    .dice-selector.selected .dice-icon {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .dice-selector .dice-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .dice-btn {
+      padding: 0.4rem 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dice-selector:hover .dice-btn,
+    .dice-selector.selected .dice-btn {
+      border-color: var(--tool-gradient-start);
+      background: rgba(255, 107, 157, 0.1);
+    }
+
+    .dice-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .die-result {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      border-radius: 8px;
+    }
+
+    .die-result.crit-fail {
+      background: linear-gradient(135deg, #6b4c5a, #4a3540);
+      opacity: 0.85;
+    }
+
+    .die-result.crit-success {
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.6), 0 0 12px 4px rgba(255, 215, 0, 0.4);
+      animation: critGlow 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes critGlow {
+      from { box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.6), 0 0 12px 4px rgba(255, 215, 0, 0.4); }
+      to { box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.8), 0 0 18px 6px rgba(255, 215, 0, 0.5); }
+    }
+
+    .presets-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .presets-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .add-preset-inline {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .add-preset-inline input {
+      width: 100px;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .edit-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .edit-toggle input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--tool-gradient-start);
+    }
+
+    .dice-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      min-height: 36px;
+    }
+
+    .preset-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .preset-item:hover {
+      border-color: var(--tool-gradient-start);
+    }
+
+    .preset-item.dragging {
+      opacity: 0.5;
+      background: var(--bg-secondary);
+    }
+
+    .preset-item.drag-over {
+      border-color: var(--tool-gradient-start);
+      box-shadow: 0 0 0 2px rgba(255, 107, 157, 0.2);
+    }
+
+    .dice-presets.edit-mode .preset-item {
+      cursor: grab;
+    }
+
+    .dice-presets.edit-mode .preset-item:active {
+      cursor: grabbing;
+    }
+
+    .preset-roll {
+      color: var(--text-secondary);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0;
+    }
+
+    .preset-roll:hover {
+      color: var(--text);
+    }
+
+    .preset-delete {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0 0.2rem;
+      font-size: 1rem;
+      line-height: 1;
+      margin-left: 0.25rem;
+      transition: all 0.2s ease;
+    }
+
+    .dice-presets.edit-mode .preset-delete {
+      display: inline-block;
+    }
+
+    .preset-delete:hover {
+      color: #ff4444;
+    }
+
+    .preset-drag-handle {
+      display: none;
+      color: var(--text-secondary);
+      margin-right: 0.25rem;
+      font-size: 0.75rem;
+      opacity: 0.5;
+    }
+
+    .dice-presets.edit-mode .preset-drag-handle {
+      display: inline-block;
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-secondary);
+      color: var(--text);
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: toastIn 0.3s ease forwards;
+      pointer-events: auto;
+    }
+
+    .toast.toast-out {
+      animation: toastOut 0.3s ease forwards;
+    }
+
+    .toast.toast-success {
+      border-left: 3px solid #22c55e;
+    }
+
+    .toast.toast-error {
+      border-left: 3px solid #ef4444;
+    }
+
+    .toast.toast-info {
+      border-left: 3px solid var(--tool-gradient-start);
+    }
+
+    @keyframes toastIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Coin Styles */
+    .coin-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .coin {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      box-shadow: 0 8px 24px rgba(255, 107, 157, 0.3);
+      margin-bottom: 1.5rem;
+      transition: transform 0.1s ease;
+      perspective: 1000px;
+    }
+
+    .coin.flipping {
+      animation: coinFlip 0.6s ease-out;
+    }
+
+    @keyframes coinFlip {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(900deg) scale(1.1); }
+      100% { transform: rotateY(1800deg) scale(1); }
+    }
+
+    .coin-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Wheel Styles */
+    .wheel-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      margin: 1rem 0;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 25px solid var(--text);
+      z-index: 10;
+    }
+
+    .wheel {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid var(--border);
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    .wheel-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .segment-editor {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .segment-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+
+    .segment-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .segment-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .segment-name {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    .segment-remove {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0.25rem;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .segment-remove:hover {
+      color: #ff4444;
+    }
+
+    .add-segment {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .add-segment input {
+      flex: 1;
+    }
+
+    /* Names Styles */
+    .names-display {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      min-height: 50px;
+    }
+
+    .name-tag {
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .name-tag.highlight {
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      color: white;
+      border-color: transparent;
+      transform: scale(1.1);
+    }
+
+    .name-tag.picked {
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      color: white;
+      border-color: transparent;
+    }
+
+    .name-tag.eliminated {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    .teams-display {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .team-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .team-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--tool-gradient-start);
+    }
+
+    .team-members {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .tool-name {
+        font-size: 1.1rem;
+      }
+
+      .header-right {
+        gap: 1rem;
+      }
+
+      .back-link {
+        font-size: 0.8rem;
+      }
+
+      main {
+        padding: 1rem;
+      }
+
+      .tabs {
+        gap: 0.25rem;
+      }
+
+      .tab {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.85rem;
+      }
+
+      .coin {
+        width: 120px;
+        height: 120px;
+        font-size: 1.25rem;
+      }
+
+      .wheel {
+        width: 250px;
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="5" y="5" width="14" height="14" rx="2" stroke="white" stroke-width="2" fill="none"/>
+          <circle cx="8.5" cy="8.5" r="1" fill="white"/>
+          <circle cx="15.5" cy="8.5" r="1" fill="white"/>
+          <circle cx="12" cy="12" r="1" fill="white"/>
+          <circle cx="8.5" cy="15.5" r="1" fill="white"/>
+          <circle cx="15.5" cy="15.5" r="1" fill="white"/>
+        </svg>
+      </div>
+      <div class="tool-name">Randomizer</div>
+    </div>
+    <div class="header-right">
+      <a href="https://wbtl.app" class="back-link">wbtl.app</a>
+      <div class="theme-toggle">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <div class="toggle-switch" onclick="toggleTheme()" role="button" tabindex="0" aria-label="Toggle dark mode"></div>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-mode="list">List</button>
+      <button class="tab" data-mode="dice">Dice</button>
+      <button class="tab" data-mode="coin">Coin</button>
+      <button class="tab" data-mode="wheel">Wheel</button>
+      <button class="tab" data-mode="names">Names</button>
+    </div>
+
+    <!-- List Picker Mode -->
+    <div class="mode-panel active" id="list-mode">
+      <div class="card">
+        <div class="card-title">Items (one per line)</div>
+        <textarea id="list-items" placeholder="Enter items here...&#10;Apple&#10;Banana&#10;Cherry"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="input-group">
+          <label>Pick count:</label>
+          <input type="number" id="list-pick-count" value="1" min="1" max="100">
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="list-remove-picked">
+          <label for="list-remove-picked">Remove after picking</label>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="pickFromList()">Pick Random</button>
+          <button class="btn btn-secondary" onclick="shuffleList()">Shuffle List</button>
+          <button class="btn btn-secondary btn-small" onclick="clearListHistory()">Clear History</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="list-result" style="display: none;">
+        <div class="result-main" id="list-result-main"></div>
+        <div class="result-detail" id="list-result-detail"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">History</div>
+        <div class="history-list" id="list-history">
+          <div class="empty-state">No picks yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dice Roller Mode -->
+    <div class="mode-panel" id="dice-mode">
+      <div class="card">
+        <div class="card-title">Dice Type</div>
+        <div class="dice-types">
+          <!-- d4 - tetrahedron (pyramid) -->
+          <div class="dice-selector" data-sides="4">
+            <div class="dice-icon">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 3L4 26h24L16 3z"/>
+                <path d="M16 3L10 18"/>
+                <path d="M16 3v15"/>
+                <path d="M4 26l12-8 12 8"/>
+              </svg>
+            </div>
+            <div class="dice-btn">d4</div>
+          </div>
+          <!-- d6 - cube -->
+          <div class="dice-selector selected" data-sides="6">
+            <div class="dice-icon">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M6 10l10-6 10 6v12l-10 6-10-6z"/>
+                <path d="M6 10l10 6 10-6"/>
+                <path d="M16 16v12"/>
+              </svg>
+            </div>
+            <div class="dice-btn">d6</div>
+          </div>
+          <!-- d8 - octahedron (two pyramids) -->
+          <div class="dice-selector" data-sides="8">
+            <div class="dice-icon">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 2L4 14l12 4 12-4L16 2z"/>
+                <path d="M4 14l12 16 12-16"/>
+                <path d="M16 18v12"/>
+                <path d="M16 2v16"/>
+              </svg>
+            </div>
+            <div class="dice-btn">d8</div>
+          </div>
+          <!-- d10 - pointed top and bottom -->
+          <div class="dice-selector" data-sides="10">
+            <div class="dice-icon">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 2l10 10-10 18-10-18L16 2z"/>
+                <path d="M6 12h20"/>
+                <path d="M16 2v10"/>
+                <path d="M6 12l10 18 10-18"/>
+              </svg>
+            </div>
+            <div class="dice-btn">d10</div>
+          </div>
+          <!-- d12 - dodecahedron (pentagon face) -->
+          <div class="dice-selector" data-sides="12">
+            <div class="dice-icon">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 3l11 8-4 14H9L5 11l11-8z"/>
+                <path d="M16 3v7"/>
+                <path d="M16 10l-7 4"/>
+                <path d="M16 10l7 4"/>
+                <path d="M9 14v11"/>
+                <path d="M23 14v11"/>
+              </svg>
+            </div>
+            <div class="dice-btn">d12</div>
+          </div>
+          <!-- d20 - icosahedron (triangle face) -->
+          <div class="dice-selector" data-sides="20">
+            <div class="dice-icon">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 2l12 9v10l-12 9-12-9V11l12-9z"/>
+                <path d="M4 11l12 5 12-5"/>
+                <path d="M4 21l12-5 12 5"/>
+                <path d="M16 2v14"/>
+                <path d="M16 16v14"/>
+              </svg>
+            </div>
+            <div class="dice-btn">d20</div>
+          </div>
+          <!-- d100 - two d10s (percentile) -->
+          <div class="dice-selector" data-sides="100">
+            <div class="dice-icon">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M10 4l6 6-6 10-6-10 6-6z"/>
+                <path d="M4 10h12"/>
+                <path d="M22 18l6 6-6 10-6-10 6-6z"/>
+                <path d="M16 24h12"/>
+              </svg>
+            </div>
+            <div class="dice-btn">d100</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Quantity:</label>
+          <input type="number" id="dice-count" value="1" min="1" max="100">
+        </div>
+        <div class="input-group">
+          <label>Modifier:</label>
+          <input type="number" id="dice-modifier" value="0">
+        </div>
+        <div class="input-group">
+          <label>Or notation:</label>
+          <input type="text" id="dice-notation" placeholder="e.g., 2d6+3" style="max-width: 150px;">
+        </div>
+        <div style="margin-top: 0.75rem;">
+          <button class="btn btn-secondary btn-small" onclick="saveCurrentAsPreset()">Save as Preset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="presets-header">
+          <div class="card-title">Quick Presets</div>
+          <div class="presets-controls">
+            <div class="add-preset-inline">
+              <input type="text" id="new-preset" placeholder="e.g., 2d6+3">
+              <button class="btn btn-secondary btn-small" onclick="addDicePreset()">Add</button>
+            </div>
+            <label class="edit-toggle">
+              <input type="checkbox" id="presets-edit-mode" onchange="togglePresetsEditMode()">
+              <span>Edit</span>
+            </label>
+          </div>
+        </div>
+        <div class="dice-presets" id="dice-presets"></div>
+      </div>
+
+      <div style="text-align: center; margin: 1rem 0;">
+        <button class="btn btn-primary" onclick="rollDiceAction()" style="font-size: 1.25rem; padding: 1rem 3rem;">Roll Dice</button>
+      </div>
+
+      <div class="result-box" id="dice-result" style="display: none;">
+        <div class="dice-results" id="dice-individual"></div>
+        <div class="result-main" id="dice-total"></div>
+        <div class="result-detail" id="dice-detail"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Roll History</div>
+        <div class="history-list" id="dice-history">
+          <div class="empty-state">No rolls yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coin Flip Mode -->
+    <div class="mode-panel" id="coin-mode">
+      <div class="card">
+        <div class="coin-container">
+          <div class="coin" id="coin-display">HEADS</div>
+          <div class="btn-group" style="justify-content: center;">
+            <button class="btn btn-primary" onclick="flipCoinAction()" style="font-size: 1.25rem; padding: 1rem 3rem;">Flip Coin</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="input-group">
+          <label>Multi-flip:</label>
+          <input type="number" id="coin-count" value="1" min="1" max="1000">
+          <button class="btn btn-secondary btn-small" onclick="flipMultipleCoins()">Flip Multiple</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Statistics</div>
+        <div class="coin-stats">
+          <div class="stat-box">
+            <div class="stat-value" id="heads-count">0</div>
+            <div class="stat-label">Heads</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="tails-count">0</div>
+            <div class="stat-label">Tails</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="heads-percent">0%</div>
+            <div class="stat-label">Heads %</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="current-streak">0</div>
+            <div class="stat-label">Current Streak</div>
+          </div>
+        </div>
+        <div style="text-align: center; margin-top: 1rem;">
+          <button class="btn btn-secondary btn-small" onclick="resetCoinStats()">Reset Stats</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spinner Wheel Mode -->
+    <div class="mode-panel" id="wheel-mode">
+      <div class="card">
+        <div class="wheel-container">
+          <div class="wheel-wrapper">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="wheel">
+              <canvas class="wheel-canvas" id="wheel-canvas"></canvas>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="spinWheelAction()" style="font-size: 1.25rem; padding: 1rem 3rem; margin-top: 1rem;">Spin</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="wheel-result" style="display: none;">
+        <div class="result-main" id="wheel-result-main"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Segments</div>
+        <div class="segment-editor">
+          <div class="segment-list" id="segment-list"></div>
+          <div class="add-segment">
+            <input type="text" id="new-segment" placeholder="Add segment...">
+            <button class="btn btn-secondary btn-small" onclick="addSegment()">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">History</div>
+        <div class="history-list" id="wheel-history">
+          <div class="empty-state">No spins yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Name Picker Mode -->
+    <div class="mode-panel" id="names-mode">
+      <div class="card">
+        <div class="card-title">Names (one per line)</div>
+        <textarea id="names-input" placeholder="Enter names here...&#10;Alice&#10;Bob&#10;Charlie"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="input-group">
+          <label>Pick count:</label>
+          <input type="number" id="names-pick-count" value="1" min="1" max="100">
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="names-elimination">
+          <label for="names-elimination">Elimination mode</label>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="pickNames()">Pick Names</button>
+          <button class="btn btn-secondary" onclick="resetNames()">Reset</button>
+        </div>
+      </div>
+
+      <div class="names-display" id="names-display"></div>
+
+      <div class="card">
+        <div class="card-title">Team Generator</div>
+        <div class="input-group">
+          <label>Teams:</label>
+          <input type="number" id="team-count" value="2" min="2" max="20">
+          <button class="btn btn-secondary btn-small" onclick="generateTeams()">Generate Teams</button>
+        </div>
+        <div class="teams-display" id="teams-display"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Results</div>
+        <div class="history-list" id="names-history">
+          <div class="empty-state">No picks yet</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ========== Toast Notifications ==========
+    function showToast(message, type = 'info', duration = 3000) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('toast-out');
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
+    }
+
+    // ========== Secure Random Functions ==========
+    function secureRandom(max) {
+      const array = new Uint32Array(1);
+      crypto.getRandomValues(array);
+      return array[0] % max;
+    }
+
+    function secureRandomFloat() {
+      const array = new Uint32Array(1);
+      crypto.getRandomValues(array);
+      return array[0] / (0xffffffff + 1);
+    }
+
+    // ========== Theme Toggle ==========
+    function getSystemTheme() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function getStoredTheme() {
+      return localStorage.getItem('wbtl-theme');
+    }
+
+    function setTheme(theme) {
+      if (theme === 'system') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.removeItem('wbtl-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('wbtl-theme', theme);
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const system = getSystemTheme();
+
+      if (!current) {
+        setTheme(system === 'dark' ? 'light' : 'dark');
+      } else {
+        if (current === system) {
+          setTheme(current === 'dark' ? 'light' : 'dark');
+        } else {
+          setTheme('system');
+        }
+      }
+    }
+
+    // ========== Tab Navigation ==========
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.mode-panel');
+
+    function switchMode(mode, updateHash = true) {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+
+      document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+      document.getElementById(`${mode}-mode`).classList.add('active');
+
+      if (updateHash) {
+        if (mode === 'list') {
+          history.replaceState(null, '', window.location.pathname);
+        } else {
+          history.replaceState(null, '', `#${mode}`);
+        }
+      }
+
+      if (mode === 'wheel') {
+        setTimeout(drawWheel, 100);
+      }
+    }
+
+    function getModeFromHash() {
+      const hash = window.location.hash.slice(1);
+      const validModes = ['list', 'dice', 'coin', 'wheel', 'names'];
+      return validModes.includes(hash) ? hash : 'list';
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+    });
+
+    window.addEventListener('hashchange', () => {
+      switchMode(getModeFromHash(), false);
+    });
+
+    // ========== List Picker ==========
+    let listHistory = JSON.parse(localStorage.getItem('randomizer-list-history') || '[]');
+
+    function getListItems() {
+      const text = document.getElementById('list-items').value;
+      return text.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = secureRandom(i + 1);
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function pickFromList() {
+      const items = getListItems();
+      if (items.length === 0) return;
+
+      const count = Math.min(parseInt(document.getElementById('list-pick-count').value) || 1, items.length);
+      const removeAfter = document.getElementById('list-remove-picked').checked;
+
+      const available = [...items];
+      const picked = [];
+
+      for (let i = 0; i < count; i++) {
+        const index = secureRandom(available.length);
+        picked.push(available[index]);
+        available.splice(index, 1);
+      }
+
+      // Show result
+      const resultBox = document.getElementById('list-result');
+      resultBox.style.display = 'block';
+      document.getElementById('list-result-main').textContent = picked.join(', ');
+      document.getElementById('list-result-detail').textContent = `Picked ${count} from ${items.length} items`;
+
+      // Update history
+      listHistory.unshift({ picked, timestamp: Date.now() });
+      if (listHistory.length > 50) listHistory.pop();
+      localStorage.setItem('randomizer-list-history', JSON.stringify(listHistory));
+      updateListHistory();
+
+      // Remove if checked
+      if (removeAfter) {
+        document.getElementById('list-items').value = available.join('\n');
+      }
+    }
+
+    function shuffleList() {
+      const items = getListItems();
+      if (items.length === 0) return;
+
+      const shuffled = shuffleArray(items);
+      document.getElementById('list-items').value = shuffled.join('\n');
+
+      const resultBox = document.getElementById('list-result');
+      resultBox.style.display = 'block';
+      document.getElementById('list-result-main').textContent = 'List Shuffled!';
+      document.getElementById('list-result-detail').textContent = `${items.length} items randomized`;
+    }
+
+    function updateListHistory() {
+      const container = document.getElementById('list-history');
+      if (listHistory.length === 0) {
+        container.innerHTML = '<div class="empty-state">No picks yet</div>';
+        return;
+      }
+      container.innerHTML = listHistory.slice(0, 20).map(h =>
+        `<div class="history-item">${h.picked.join(', ')}</div>`
+      ).join('');
+    }
+
+    function clearListHistory() {
+      listHistory = [];
+      localStorage.removeItem('randomizer-list-history');
+      updateListHistory();
+    }
+
+    // ========== Dice Roller ==========
+    let selectedDice = 6;
+    let diceHistory = JSON.parse(localStorage.getItem('randomizer-dice-history') || '[]');
+    const defaultPresets = ['1d6', '2d6', '1d20', '1d20+5', '4d6', '1d100', '3d8+2'];
+    let dicePresets = JSON.parse(localStorage.getItem('randomizer-dice-presets') || 'null') || [...defaultPresets];
+
+    document.querySelectorAll('.dice-selector').forEach(selector => {
+      selector.addEventListener('click', () => {
+        document.querySelectorAll('.dice-selector').forEach(s => s.classList.remove('selected'));
+        selector.classList.add('selected');
+        selectedDice = parseInt(selector.dataset.sides);
+      });
+    });
+
+    let presetsEditMode = false;
+    let draggedPresetIndex = null;
+
+    function renderDicePresets() {
+      const container = document.getElementById('dice-presets');
+      container.innerHTML = dicePresets.map((preset, i) => `
+        <div class="preset-item" draggable="${presetsEditMode}" data-index="${i}">
+          <span class="preset-drag-handle">&#9776;</span>
+          <button class="preset-roll" onclick="rollPreset('${preset}')">${preset}</button>
+          <button class="preset-delete" onclick="deleteDicePreset(${i})" title="Remove preset">&times;</button>
+        </div>
+      `).join('');
+
+      if (presetsEditMode) {
+        container.classList.add('edit-mode');
+        setupPresetDragAndDrop();
+      } else {
+        container.classList.remove('edit-mode');
+      }
+    }
+
+    function togglePresetsEditMode() {
+      presetsEditMode = document.getElementById('presets-edit-mode').checked;
+      renderDicePresets();
+    }
+
+    function setupPresetDragAndDrop() {
+      const container = document.getElementById('dice-presets');
+      const items = container.querySelectorAll('.preset-item');
+
+      items.forEach(item => {
+        item.addEventListener('dragstart', (e) => {
+          draggedPresetIndex = parseInt(item.dataset.index);
+          item.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+
+        item.addEventListener('dragend', () => {
+          item.classList.remove('dragging');
+          draggedPresetIndex = null;
+          items.forEach(i => i.classList.remove('drag-over'));
+        });
+
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          if (parseInt(item.dataset.index) !== draggedPresetIndex) {
+            item.classList.add('drag-over');
+          }
+        });
+
+        item.addEventListener('dragleave', () => {
+          item.classList.remove('drag-over');
+        });
+
+        item.addEventListener('drop', (e) => {
+          e.preventDefault();
+          item.classList.remove('drag-over');
+          const targetIndex = parseInt(item.dataset.index);
+
+          if (draggedPresetIndex !== null && draggedPresetIndex !== targetIndex) {
+            const movedItem = dicePresets.splice(draggedPresetIndex, 1)[0];
+            dicePresets.splice(targetIndex, 0, movedItem);
+            localStorage.setItem('randomizer-dice-presets', JSON.stringify(dicePresets));
+            renderDicePresets();
+          }
+        });
+      });
+    }
+
+    function rollPreset(notation) {
+      document.getElementById('dice-notation').value = notation;
+      rollDiceAction();
+    }
+
+    function getCurrentDiceNotation() {
+      const notationInput = document.getElementById('dice-notation').value.trim();
+      if (notationInput) {
+        return notationInput;
+      }
+
+      const count = parseInt(document.getElementById('dice-count').value) || 1;
+      const modifier = parseInt(document.getElementById('dice-modifier').value) || 0;
+      const modStr = modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
+      return `${count}d${selectedDice}${modStr}`;
+    }
+
+    function saveCurrentAsPreset() {
+      const notation = getCurrentDiceNotation();
+
+      if (!parseDiceNotation(notation)) {
+        showToast('Invalid dice configuration', 'error');
+        return;
+      }
+
+      if (dicePresets.includes(notation)) {
+        showToast(`"${notation}" is already in your presets`, 'info');
+        return;
+      }
+
+      dicePresets.push(notation);
+      localStorage.setItem('randomizer-dice-presets', JSON.stringify(dicePresets));
+      renderDicePresets();
+      showToast(`Added "${notation}" to presets`, 'success');
+    }
+
+    function addDicePreset() {
+      const input = document.getElementById('new-preset');
+      const notation = input.value.trim();
+      if (!notation) return;
+
+      if (!parseDiceNotation(notation)) {
+        showToast('Invalid notation. Use format like 2d6+3', 'error');
+        return;
+      }
+
+      if (dicePresets.includes(notation)) {
+        showToast(`"${notation}" is already in your presets`, 'info');
+        input.value = '';
+        return;
+      }
+
+      dicePresets.push(notation);
+      localStorage.setItem('randomizer-dice-presets', JSON.stringify(dicePresets));
+      renderDicePresets();
+      showToast(`Added "${notation}" to presets`, 'success');
+      input.value = '';
+    }
+
+    function deleteDicePreset(index) {
+      dicePresets.splice(index, 1);
+      localStorage.setItem('randomizer-dice-presets', JSON.stringify(dicePresets));
+      renderDicePresets();
+    }
+
+    function parseDiceNotation(notation) {
+      const match = notation.match(/^(\d+)?d(\d+)([+-]\d+)?$/i);
+      if (!match) return null;
+      return {
+        count: parseInt(match[1]) || 1,
+        sides: parseInt(match[2]),
+        modifier: parseInt(match[3]) || 0
+      };
+    }
+
+    function rollDice(sides, count = 1, modifier = 0) {
+      const rolls = [];
+      for (let i = 0; i < count; i++) {
+        rolls.push(secureRandom(sides) + 1);
+      }
+      return {
+        rolls,
+        total: rolls.reduce((a, b) => a + b, 0) + modifier,
+        modifier
+      };
+    }
+
+    function rollDiceAction() {
+      const notation = document.getElementById('dice-notation').value.trim();
+      let sides, count, modifier;
+
+      if (notation) {
+        const parsed = parseDiceNotation(notation);
+        if (parsed) {
+          sides = parsed.sides;
+          count = parsed.count;
+          modifier = parsed.modifier;
+        } else {
+          alert('Invalid dice notation. Use format like 2d6+3');
+          return;
+        }
+      } else {
+        sides = selectedDice;
+        count = parseInt(document.getElementById('dice-count').value) || 1;
+        modifier = parseInt(document.getElementById('dice-modifier').value) || 0;
+      }
+
+      count = Math.min(count, 100);
+      const result = rollDice(sides, count, modifier);
+
+      // Show results
+      const resultBox = document.getElementById('dice-result');
+      resultBox.style.display = 'block';
+
+      const individualDiv = document.getElementById('dice-individual');
+      individualDiv.innerHTML = result.rolls.map(r => {
+        let extraClass = '';
+        if (sides === 20) {
+          if (r === 1) extraClass = ' crit-fail';
+          else if (r === 20) extraClass = ' crit-success';
+        }
+        return `<div class="die-result${extraClass}">${r}</div>`;
+      }).join('');
+
+      document.getElementById('dice-total').textContent = result.total;
+
+      const modStr = modifier > 0 ? `+${modifier}` : modifier < 0 ? modifier : '';
+      document.getElementById('dice-detail').textContent =
+        `${count}d${sides}${modStr} = [${result.rolls.join(', ')}]${modStr ? ` ${modStr}` : ''}`;
+
+      // Update history
+      diceHistory.unshift({
+        notation: `${count}d${sides}${modStr}`,
+        rolls: result.rolls,
+        total: result.total,
+        timestamp: Date.now()
+      });
+      if (diceHistory.length > 50) diceHistory.pop();
+      localStorage.setItem('randomizer-dice-history', JSON.stringify(diceHistory));
+      updateDiceHistory();
+
+      // Clear notation input
+      document.getElementById('dice-notation').value = '';
+    }
+
+    function updateDiceHistory() {
+      const container = document.getElementById('dice-history');
+      if (diceHistory.length === 0) {
+        container.innerHTML = '<div class="empty-state">No rolls yet</div>';
+        return;
+      }
+      container.innerHTML = diceHistory.slice(0, 20).map(h =>
+        `<div class="history-item">${h.notation}: <strong>${h.total}</strong> [${h.rolls.join(', ')}]</div>`
+      ).join('');
+    }
+
+    // ========== Coin Flip ==========
+    let coinStats = JSON.parse(localStorage.getItem('randomizer-coin-stats') || '{"heads":0,"tails":0,"currentStreak":0,"currentType":"","bestStreak":0}');
+    let coinFlipping = false;
+
+    function flipCoin() {
+      return secureRandom(2) === 0 ? 'HEADS' : 'TAILS';
+    }
+
+    function flipCoinAction() {
+      if (coinFlipping) return;
+
+      const coin = document.getElementById('coin-display');
+      coinFlipping = true;
+      coin.classList.add('flipping');
+
+      setTimeout(() => {
+        const result = flipCoin();
+        coin.textContent = result;
+        coin.classList.remove('flipping');
+        coinFlipping = false;
+
+        // Update stats
+        const key = result.toLowerCase();
+        coinStats[key]++;
+
+        if (coinStats.currentType === result) {
+          coinStats.currentStreak++;
+        } else {
+          coinStats.currentStreak = 1;
+          coinStats.currentType = result;
+        }
+
+        if (coinStats.currentStreak > coinStats.bestStreak) {
+          coinStats.bestStreak = coinStats.currentStreak;
+        }
+
+        localStorage.setItem('randomizer-coin-stats', JSON.stringify(coinStats));
+        updateCoinStats();
+      }, 600);
+    }
+
+    function flipMultipleCoins() {
+      const count = Math.min(parseInt(document.getElementById('coin-count').value) || 1, 1000);
+
+      for (let i = 0; i < count; i++) {
+        const result = flipCoin();
+        const key = result.toLowerCase();
+        coinStats[key]++;
+
+        if (coinStats.currentType === result) {
+          coinStats.currentStreak++;
+        } else {
+          coinStats.currentStreak = 1;
+          coinStats.currentType = result;
+        }
+
+        if (coinStats.currentStreak > coinStats.bestStreak) {
+          coinStats.bestStreak = coinStats.currentStreak;
+        }
+      }
+
+      localStorage.setItem('randomizer-coin-stats', JSON.stringify(coinStats));
+      updateCoinStats();
+
+      const coin = document.getElementById('coin-display');
+      coin.textContent = coinStats.currentType || 'HEADS';
+    }
+
+    function updateCoinStats() {
+      const total = coinStats.heads + coinStats.tails;
+      document.getElementById('heads-count').textContent = coinStats.heads;
+      document.getElementById('tails-count').textContent = coinStats.tails;
+      document.getElementById('heads-percent').textContent = total > 0 ?
+        Math.round((coinStats.heads / total) * 100) + '%' : '0%';
+      document.getElementById('current-streak').textContent =
+        coinStats.currentStreak + (coinStats.currentType ? ` ${coinStats.currentType[0]}` : '');
+    }
+
+    function resetCoinStats() {
+      coinStats = { heads: 0, tails: 0, currentStreak: 0, currentType: '', bestStreak: 0 };
+      localStorage.setItem('randomizer-coin-stats', JSON.stringify(coinStats));
+      updateCoinStats();
+    }
+
+    // ========== Spinner Wheel ==========
+    let wheelSegments = JSON.parse(localStorage.getItem('randomizer-wheel-segments') ||
+      '["Option 1","Option 2","Option 3","Option 4","Option 5","Option 6"]');
+    let wheelHistory = JSON.parse(localStorage.getItem('randomizer-wheel-history') || '[]');
+    let wheelRotation = 0;
+    let wheelSpinning = false;
+
+    const wheelColors = [
+      '#FF6B9D', '#FF9F43', '#FECA57', '#48DBFB', '#1DD1A1',
+      '#5F27CD', '#EE5A8C', '#00D2D3', '#FF6B6B', '#54A0FF',
+      '#5758BB', '#2ED573', '#FF4757', '#3742FA', '#2F3542'
+    ];
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * 2;
+      canvas.height = rect.height * 2;
+      ctx.scale(2, 2);
+
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const radius = Math.min(centerX, centerY) - 4;
+
+      if (wheelSegments.length === 0) {
+        ctx.fillStyle = '#ccc';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+
+      const segmentAngle = (Math.PI * 2) / wheelSegments.length;
+
+      wheelSegments.forEach((segment, i) => {
+        const startAngle = i * segmentAngle - Math.PI / 2;
+        const endAngle = startAngle + segmentAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = wheelColors[i % wheelColors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw text
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(startAngle + segmentAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px -apple-system, sans-serif';
+        const maxWidth = radius - 20;
+        let text = segment;
+        if (ctx.measureText(text).width > maxWidth) {
+          text = text.substring(0, 10) + '...';
+        }
+        ctx.fillText(text, radius - 10, 4);
+        ctx.restore();
+      });
+    }
+
+    function spinWheelAction() {
+      if (wheelSpinning || wheelSegments.length === 0) return;
+
+      wheelSpinning = true;
+      const wheel = document.getElementById('wheel');
+
+      // Pick winner
+      const winnerIndex = secureRandom(wheelSegments.length);
+      const winner = wheelSegments[winnerIndex];
+
+      // Calculate rotation
+      const segmentAngle = 360 / wheelSegments.length;
+      const targetAngle = segmentAngle * winnerIndex + segmentAngle / 2;
+      const extraRotations = 5 + secureRandom(3);
+      const newRotation = wheelRotation + extraRotations * 360 + (360 - targetAngle) - (wheelRotation % 360);
+
+      wheel.style.transform = `rotate(${newRotation}deg)`;
+      wheelRotation = newRotation;
+
+      setTimeout(() => {
+        wheelSpinning = false;
+
+        // Show result
+        const resultBox = document.getElementById('wheel-result');
+        resultBox.style.display = 'block';
+        document.getElementById('wheel-result-main').textContent = winner;
+
+        // Update history
+        wheelHistory.unshift({ result: winner, timestamp: Date.now() });
+        if (wheelHistory.length > 50) wheelHistory.pop();
+        localStorage.setItem('randomizer-wheel-history', JSON.stringify(wheelHistory));
+        updateWheelHistory();
+      }, 4000);
+    }
+
+    function updateSegmentList() {
+      const container = document.getElementById('segment-list');
+      container.innerHTML = wheelSegments.map((seg, i) => `
+        <div class="segment-item">
+          <div class="segment-color" style="background: ${wheelColors[i % wheelColors.length]}"></div>
+          <span class="segment-name">${seg}</span>
+          <button class="segment-remove" onclick="removeSegment(${i})">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function addSegment() {
+      const input = document.getElementById('new-segment');
+      const value = input.value.trim();
+      if (!value) return;
+
+      wheelSegments.push(value);
+      localStorage.setItem('randomizer-wheel-segments', JSON.stringify(wheelSegments));
+      input.value = '';
+      updateSegmentList();
+      drawWheel();
+    }
+
+    function removeSegment(index) {
+      wheelSegments.splice(index, 1);
+      localStorage.setItem('randomizer-wheel-segments', JSON.stringify(wheelSegments));
+      updateSegmentList();
+      drawWheel();
+    }
+
+    function updateWheelHistory() {
+      const container = document.getElementById('wheel-history');
+      if (wheelHistory.length === 0) {
+        container.innerHTML = '<div class="empty-state">No spins yet</div>';
+        return;
+      }
+      container.innerHTML = wheelHistory.slice(0, 20).map(h =>
+        `<div class="history-item">${h.result}</div>`
+      ).join('');
+    }
+
+    // ========== Name Picker ==========
+    let eliminatedNames = new Set();
+    let namesHistory = JSON.parse(localStorage.getItem('randomizer-names-history') || '[]');
+
+    function getNames() {
+      const text = document.getElementById('names-input').value;
+      return text.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function updateNamesDisplay() {
+      const names = getNames();
+      const container = document.getElementById('names-display');
+
+      if (names.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = names.map(name => {
+        const isEliminated = eliminatedNames.has(name);
+        return `<span class="name-tag${isEliminated ? ' eliminated' : ''}">${name}</span>`;
+      }).join('');
+    }
+
+    function pickNames() {
+      const allNames = getNames();
+      const eliminationMode = document.getElementById('names-elimination').checked;
+      const availableNames = eliminationMode ?
+        allNames.filter(n => !eliminatedNames.has(n)) : allNames;
+
+      if (availableNames.length === 0) return;
+
+      const count = Math.min(
+        parseInt(document.getElementById('names-pick-count').value) || 1,
+        availableNames.length
+      );
+
+      // Animation
+      const container = document.getElementById('names-display');
+      const tags = container.querySelectorAll('.name-tag:not(.eliminated)');
+      let animationCount = 0;
+      const maxAnimations = 10;
+
+      const animateInterval = setInterval(() => {
+        tags.forEach(tag => tag.classList.remove('highlight'));
+        const randomTag = tags[secureRandom(tags.length)];
+        if (randomTag) randomTag.classList.add('highlight');
+        animationCount++;
+
+        if (animationCount >= maxAnimations) {
+          clearInterval(animateInterval);
+
+          // Pick final names
+          const shuffled = shuffleArray(availableNames);
+          const picked = shuffled.slice(0, count);
+
+          // Update display
+          tags.forEach(tag => {
+            tag.classList.remove('highlight');
+            if (picked.includes(tag.textContent)) {
+              tag.classList.add('picked');
+              if (eliminationMode) {
+                eliminatedNames.add(tag.textContent);
+                setTimeout(() => tag.classList.add('eliminated'), 500);
+              }
+            }
+          });
+
+          // Update history
+          namesHistory.unshift({ picked, timestamp: Date.now() });
+          if (namesHistory.length > 50) namesHistory.pop();
+          localStorage.setItem('randomizer-names-history', JSON.stringify(namesHistory));
+          updateNamesHistory();
+
+          setTimeout(() => {
+            tags.forEach(tag => tag.classList.remove('picked'));
+          }, 2000);
+        }
+      }, 100);
+    }
+
+    function resetNames() {
+      eliminatedNames.clear();
+      updateNamesDisplay();
+      document.getElementById('teams-display').innerHTML = '';
+    }
+
+    function generateTeams() {
+      const names = getNames().filter(n => !eliminatedNames.has(n));
+      if (names.length === 0) return;
+
+      const teamCount = Math.min(
+        parseInt(document.getElementById('team-count').value) || 2,
+        names.length
+      );
+
+      const shuffled = shuffleArray(names);
+      const teams = Array.from({ length: teamCount }, () => []);
+
+      shuffled.forEach((name, index) => {
+        teams[index % teamCount].push(name);
+      });
+
+      const container = document.getElementById('teams-display');
+      container.innerHTML = teams.map((team, i) => `
+        <div class="team-card">
+          <div class="team-title">Team ${i + 1}</div>
+          <div class="team-members">
+            ${team.map(name => `<span class="name-tag">${name}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateNamesHistory() {
+      const container = document.getElementById('names-history');
+      if (namesHistory.length === 0) {
+        container.innerHTML = '<div class="empty-state">No picks yet</div>';
+        return;
+      }
+      container.innerHTML = namesHistory.slice(0, 20).map(h =>
+        `<div class="history-item">${h.picked.join(', ')}</div>`
+      ).join('');
+    }
+
+    document.getElementById('names-input').addEventListener('input', updateNamesDisplay);
+
+    // ========== Initialization ==========
+    (function init() {
+      // Theme
+      const stored = getStoredTheme();
+      if (stored) setTheme(stored);
+
+      // Mode (from URL hash, default to list)
+      switchMode(getModeFromHash(), false);
+
+      // Initialize displays
+      updateListHistory();
+      updateDiceHistory();
+      renderDicePresets();
+      updateCoinStats();
+      updateSegmentList();
+      updateWheelHistory();
+      updateNamesHistory();
+      updateNamesDisplay();
+
+      // Keyboard for toggle
+      document.querySelector('.toggle-switch').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleTheme();
+        }
+      });
+
+      // Enter key for inputs
+      document.getElementById('new-segment').addEventListener('keydown', e => {
+        if (e.key === 'Enter') addSegment();
+      });
+
+      document.getElementById('new-preset').addEventListener('keydown', e => {
+        if (e.key === 'Enter') addDicePreset();
+      });
+
+      document.getElementById('dice-notation').addEventListener('keydown', e => {
+        if (e.key === 'Enter') rollDiceAction();
+      });
+    })();
+  </script>
+</body>
+</html>

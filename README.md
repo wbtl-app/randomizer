@@ -1,5 +1,14 @@
-# randomizer
+# Randomizer
 
-A wbtl.app tool.
+Random picker, dice roller, coin flipper, and decision wheel all in one.
 
-Visit: https://randomizer.wbtl.app
+https://randomizer.wbtl.app
+
+## Output
+
+Production files are in the `dist/` folder:
+- `dist/index.html` - Main application
+
+## Deploy
+
+Copy the contents of `dist/` to any static hosting service.
