@@ -185,34 +185,43 @@
     /* Tab Navigation */
     .tabs {
       display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.5rem;
+      gap: 0;
+      margin-bottom: 0;
+      border-bottom: 2px solid var(--border);
       overflow-x: auto;
+      overflow-y: hidden;
+      position: relative;
     }
 
     .tab {
-      padding: 0.5rem 1rem;
-      border: none;
+      padding: 0.75rem 1.25rem;
+      border: 2px solid transparent;
+      border-bottom: none;
       background: transparent;
       color: var(--text-secondary);
       font-size: 0.95rem;
       font-weight: 500;
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 8px 8px 0 0;
       transition: all 0.2s ease;
       white-space: nowrap;
+      position: relative;
+      top: 2px;
+      margin-bottom: -2px;
     }
 
-    .tab:hover {
+    .tab:hover:not(.active) {
       background: var(--bg-secondary);
       color: var(--text);
+      border-color: var(--border);
     }
 
     .tab.active {
-      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
-      color: white;
+      background: var(--bg-secondary);
+      color: var(--tool-gradient-start);
+      border-color: var(--border);
+      border-bottom: 2px solid var(--bg-secondary);
+      font-weight: 600;
     }
 
     /* Mode Panels */
@@ -222,6 +231,7 @@
 
     .mode-panel.active {
       display: block;
+      padding-top: 1.5rem;
     }
 
     /* Common Styles */
@@ -403,9 +413,9 @@
     }
 
     .dice-icon {
-      width: 32px;
-      height: 32px;
-      opacity: 0.6;
+      width: 64px;
+      height: 64px;
+      opacity: 0.7;
       transition: all 0.2s ease;
     }
 
@@ -999,88 +1009,84 @@
       <div class="card">
         <div class="card-title">Dice Type</div>
         <div class="dice-types">
-          <!-- d4 - tetrahedron (pyramid) -->
+          <!-- d4 - placeholder -->
           <div class="dice-selector" data-sides="4">
             <div class="dice-icon">
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M16 3L4 26h24L16 3z"/>
-                <path d="M16 3L10 18"/>
-                <path d="M16 3v15"/>
-                <path d="M4 26l12-8 12 8"/>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="32" cy="32" r="26"/>
               </svg>
             </div>
             <div class="dice-btn">d4</div>
           </div>
-          <!-- d6 - cube -->
+          <!-- d6 - cube (isometric) -->
           <div class="dice-selector selected" data-sides="6">
             <div class="dice-icon">
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M6 10l10-6 10 6v12l-10 6-10-6z"/>
-                <path d="M6 10l10 6 10-6"/>
-                <path d="M16 16v12"/>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                <!-- Cube outline -->
+                <path d="M12 20L32 8l20 12v24L32 56 12 44z"/>
+                <!-- Top face bottom edge -->
+                <path d="M12 20l20 12 20-12"/>
+                <!-- Vertical front edge -->
+                <path d="M32 32v24"/>
               </svg>
             </div>
             <div class="dice-btn">d6</div>
           </div>
-          <!-- d8 - octahedron (two pyramids) -->
+          <!-- d8 - placeholder -->
           <div class="dice-selector" data-sides="8">
             <div class="dice-icon">
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M16 2L4 14l12 4 12-4L16 2z"/>
-                <path d="M4 14l12 16 12-16"/>
-                <path d="M16 18v12"/>
-                <path d="M16 2v16"/>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="32" cy="32" r="26"/>
               </svg>
             </div>
             <div class="dice-btn">d8</div>
           </div>
-          <!-- d10 - pointed top and bottom -->
+          <!-- d10 - placeholder -->
           <div class="dice-selector" data-sides="10">
             <div class="dice-icon">
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M16 2l10 10-10 18-10-18L16 2z"/>
-                <path d="M6 12h20"/>
-                <path d="M16 2v10"/>
-                <path d="M6 12l10 18 10-18"/>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="32" cy="32" r="26"/>
               </svg>
             </div>
             <div class="dice-btn">d10</div>
           </div>
-          <!-- d12 - dodecahedron (pentagon face) -->
+          <!-- d12 - placeholder -->
           <div class="dice-selector" data-sides="12">
             <div class="dice-icon">
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M16 3l11 8-4 14H9L5 11l11-8z"/>
-                <path d="M16 3v7"/>
-                <path d="M16 10l-7 4"/>
-                <path d="M16 10l7 4"/>
-                <path d="M9 14v11"/>
-                <path d="M23 14v11"/>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="32" cy="32" r="26"/>
               </svg>
             </div>
             <div class="dice-btn">d12</div>
           </div>
-          <!-- d20 - icosahedron (triangle face) -->
+          <!-- d20 - icosahedron -->
           <div class="dice-selector" data-sides="20">
             <div class="dice-icon">
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M16 2l12 9v10l-12 9-12-9V11l12-9z"/>
-                <path d="M4 11l12 5 12-5"/>
-                <path d="M4 21l12-5 12 5"/>
-                <path d="M16 2v14"/>
-                <path d="M16 16v14"/>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                <!-- Outer hexagon (pointed top) -->
+                <path d="M32 4L56 16L56 48L32 60L8 48L8 16Z"/>
+                <!-- Inner inverted triangle -->
+                <path d="M18 24L46 24L32 52Z"/>
+                <!-- Lines from top vertex to inner triangle top corners -->
+                <path d="M32 4L18 24"/>
+                <path d="M32 4L46 24"/>
+                <!-- Lines from inner triangle to outer hexagon -->
+                <path d="M18 24L8 16"/>
+                <path d="M18 24L8 48"/>
+                <path d="M46 24L56 16"/>
+                <path d="M46 24L56 48"/>
+                <path d="M32 52L8 48"/>
+                <path d="M32 52L56 48"/>
+                <path d="M32 52L32 60"/>
               </svg>
             </div>
             <div class="dice-btn">d20</div>
           </div>
-          <!-- d100 - two d10s (percentile) -->
+          <!-- d100 - placeholder -->
           <div class="dice-selector" data-sides="100">
             <div class="dice-icon">
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M10 4l6 6-6 10-6-10 6-6z"/>
-                <path d="M4 10h12"/>
-                <path d="M22 18l6 6-6 10-6-10 6-6z"/>
-                <path d="M16 24h12"/>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="32" cy="32" r="26"/>
               </svg>
             </div>
             <div class="dice-btn">d100</div>
